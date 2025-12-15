@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | ALEGATO</title>
+  <link rel="stylesheet" href="css/core/variables.css" />
+  <link rel="stylesheet" href="css/core/base.css" />
+  <link rel="stylesheet" href="css/core/layout.css" />
+  <link rel="stylesheet" href="css/components/cards.css" />
+  <link rel="stylesheet" href="css/components/buttons.css" />
+  <link rel="stylesheet" href="css/modules/dashboard.css" />
+</head>
+<body class="app app-dashboard">
+  <header class="app-header">
+    <div class="logo-brand">
+      <img src="assets/images/logo.png" class="logo-img" alt="ALEGATO" />
+      <div>
+        <h1>Panel principal</h1>
+        <p id="userInfo"></p>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <button id="logoutBtn" class="btn btn-outline">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <main class="app-main dashboard-grid">
+    <section id="cardsDenunciante" class="card-group hidden">
+      <article class="card">
+        <h2>Denunciante</h2>
+        <p>Registrar y consultar tus denuncias.</p>
+        <a href="modulos-denunciante/nueva-denuncia.html" class="btn btn-primary">Nueva denuncia</a>
+        <a href="modulos-denunciante/mis-denuncias.html" class="btn btn-secondary">Mis denuncias</a>
+      </article>
+    </section>
+
+    <section id="cardsGestor" class="card-group hidden">
+      <article class="card">
+        <h2>Gestor ALEGATO</h2>
+        <p>Ver, validar y clasificar denuncias para gestión jurídica.</p>
+        <a href="modulos-gestor/denuncias-pendientes.html" class="btn btn-primary">Denuncias pendientes</a>
+        <a href="modulos-gestor/casos-activos.html" class="btn btn-secondary">Casos activos</a>
+      </article>
+    </section>
+
+    <section id="cardsAdmin" class="card-group hidden">
+      <article class="card">
+        <h2>Administrador</h2>
+        <p>Usuarios, catálogos y reportes institucionales.</p>
+        <a href="modulos-admin/gestion-usuarios.html" class="btn btn-primary">Gestión de usuarios</a>
+        <a href="modulos-admin/reportes.html" class="btn btn-secondary">Reportes</a>
+      </article>
+    </section>
+  </main>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/services/AuthService.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user) {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('userInfo').textContent = `${user.nombre} · Rol: ${user.rol}`;
+      const sectionId = 'cards' + user.rol.charAt(0).toUpperCase() + user.rol.slice(1);
+      const section = document.getElementById(sectionId);
+      if (section) section.classList.remove('hidden');
+    }
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      AuthService.logout();
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

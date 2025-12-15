@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de usuarios | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/tables.css" />
+  <link rel="stylesheet" href="../css/modules/admin.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="panel-admin.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Gestión de usuarios</h1>
+  </header>
+  <main class="module-main">
+    <div class="card">
+      <h2>Usuarios registrados</h2>
+      <table class="table" id="tablaUsuarios">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Departamento</th>
+            <th>Ciudad</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/controllers/AdminController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'admin') {
+      window.location.href = '../login.html';
+    }
+    const tbody = document.querySelector('#tablaUsuarios tbody');
+    const usuarios = AuthService.getUsuarios();
+    usuarios.forEach(u => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${u.nombre}</td>
+        <td>${u.correo || 'N/A'}</td>
+        <td><span class="badge badge-info">${u.rol}</span></td>
+        <td>${u.departamento}</td>
+        <td>${u.ciudad}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

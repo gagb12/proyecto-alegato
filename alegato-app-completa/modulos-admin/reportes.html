@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reportes | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/cards.css" />
+  <link rel="stylesheet" href="../css/modules/admin.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="panel-admin.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Reportes y Estadísticas</h1>
+  </header>
+  <main class="module-main">
+    <div class="card">
+      <h2>Denuncias por tipo de caso</h2>
+      <canvas id="chartTipoCaso" width="400" height="200"></canvas>
+    </div>
+    <div class="card">
+      <h2>Denuncias por departamento (Top 10)</h2>
+      <canvas id="chartDepartamento" width="400" height="200"></canvas>
+    </div>
+    <div class="card">
+      <h2>Denuncias por estado</h2>
+      <canvas id="chartEstado" width="400" height="200"></canvas>
+    </div>
+    <div class="card">
+      <h2>Denuncias por prioridad</h2>
+      <canvas id="chartPrioridad" width="400" height="200"></canvas>
+    </div>
+    <div class="card">
+      <h2>Resumen estadístico</h2>
+      <div id="resumen"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/AdminController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'admin') {
+      window.location.href = '../login.html';
+    }
+    const reportes = AdminController.generarReportes();
+
+    // Gráfico por tipo de caso
+    new Chart(document.getElementById('chartTipoCaso'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(reportes.porTipo),
+        datasets: [{
+          label: 'Cantidad',
+          data: Object.values(reportes.porTipo),
+          backgroundColor: '#1e7a6e'
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    // Gráfico por departamento
+    new Chart(document.getElementById('chartDepartamento'), {
+      type: 'bar',
+      data: {
+        labels: Object.keys(reportes.porDepartamento).slice(0, 10),
+        datasets: [{
+          label: 'Cantidad',
+          data: Object.values(reportes.porDepartamento).slice(0, 10),
+          backgroundColor: '#2c9a8b'
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    // Gráfico por estado
+    new Chart(document.getElementById('chartEstado'), {
+      type: 'pie',
+      data: {
+        labels: Object.keys(reportes.porEstado),
+        datasets: [{
+          data: Object.values(reportes.porEstado),
+          backgroundColor: ['#1e7a6e', '#2c9a8b', '#4db8a8', '#7eccc4', '#b0e0dc']
+        }]
+      },
+      options: { responsive: true }
+    });
+
+    // Gráfico por prioridad
+    new Chart(document.getElementById('chartPrioridad'), {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(reportes.porPrioridad),
+        datasets: [{
+          data: Object.values(reportes.porPrioridad),
+          backgroundColor: ['#d32f2f', '#f57c00', '#388e3c']
+        }]
+      },
+      options: { responsive: true }
+    });
+
+    // Resumen
+    document.getElementById('resumen').innerHTML = `
+      <p><strong>Total de denuncias:</strong> ${reportes.total}</p>
+      <p><strong>Tipo más frecuente:</strong> ${reportes.tipoMasFrecuente}</p>
+      <p><strong>Departamento con más denuncias:</strong> ${reportes.departamentoMasDenuncias}</p>
+      <p><strong>Casos cerrados:</strong> ${reportes.casosCerrados}</p>
+    `;
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Denuncias pendientes | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/tables.css" />
+  <link rel="stylesheet" href="../css/modules/gestor.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="panel-gestor.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Denuncias pendientes de validación</h1>
+  </header>
+  <main class="module-main">
+    <div class="card">
+      <table class="table" id="tablaDenuncias">
+        <thead>
+          <tr>
+            <th>Radicado</th>
+            <th>Tipo</th>
+            <th>Departamento</th>
+            <th>Ciudad</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/GestorController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'gestor') {
+      window.location.href = '../login.html';
+    }
+    const tbody = document.querySelector('#tablaDenuncias tbody');
+    const list = GestorController.listarDenunciasPendientes();
+    if (list.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="7">No hay denuncias pendientes de validación.</td>';
+      tbody.appendChild(tr);
+    } else {
+      list.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${d.radicado}</td>
+          <td>${d.tipoCaso}</td>
+          <td>${d.departamento}</td>
+          <td>${d.ciudad}</td>
+          <td>${d.fechaRegistro}</td>
+          <td><span class="badge badge-warning">${d.estado}</span></td>
+          <td><a href="validar-caso.html?id=${d.id}" class="btn btn-sm btn-primary">Validar</a></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>

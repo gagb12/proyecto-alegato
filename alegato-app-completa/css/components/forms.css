@@ -1,0 +1,7 @@
+.form { display: flex; flex-direction: column; gap: 0.8rem; }
+.form-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.form-field span { font-size: 0.9rem; font-weight: 500; }
+.form-field input, .form-field select, .form-field textarea { padding: 0.5rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); font-size: 0.95rem; font-family: inherit; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--color-primary); }
+.form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.form-note { font-size: 0.8rem; color: var(--color-text-soft); }

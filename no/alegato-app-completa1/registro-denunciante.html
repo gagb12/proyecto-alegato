@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de denunciante | ALEGATO</title>
+  <link rel="stylesheet" href="css/core/variables.css" />
+  <link rel="stylesheet" href="css/core/base.css" />
+  <link rel="stylesheet" href="css/core/layout.css" />
+  <link rel="stylesheet" href="css/components/forms.css" />
+  <link rel="stylesheet" href="css/components/buttons.css" />
+  <link rel="stylesheet" href="css/components/alerts.css" />
+  <link rel="stylesheet" href="css/modules/auth.css" />
+</head>
+<body class="app app-auth">
+  <main class="auth-container card">
+    <div class="auth-header">
+      <img src="assets/images/logo.png" alt="ALEGATO" class="logo-img-small" />
+      <h1>Registro de nuevo denunciante</h1>
+      <p>Completa los datos mínimos requeridos para registrar denuncias.</p>
+    </div>
+
+    <form id="registroForm" class="form">
+      <label class="form-field"><span>Nombre completo *</span><input id="nombre" required /></label>
+      <label class="form-field"><span>Tipo de documento *</span>
+        <select id="tipoDoc" required>
+          <option value="">Seleccionar...</option>
+          <option value="CC">Cédula de ciudadanía</option>
+          <option value="CE">Cédula de extranjería</option>
+          <option value="TI">Tarjeta de identidad</option>
+        </select>
+      </label>
+      <label class="form-field"><span>Número de documento *</span><input id="numDoc" required /></label>
+      <label class="form-field"><span>Número de celular *</span><input id="celular" required /></label>
+      <label class="form-field"><span>Correo electrónico (opcional)</span><input id="correo" type="email" /></label>
+      <label class="form-field"><span>Departamento *</span><select id="departamento" required></select></label>
+      <label class="form-field"><span>Ciudad / Municipio *</span><input id="ciudad" required /></label>
+      <label class="form-field"><span>Dirección de residencia (opcional)</span><input id="direccion" /></label>
+      <label class="form-field"><span>Contraseña para ingresar *</span><input id="password" type="password" required /></label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Crear cuenta</button>
+        <a href="login.html" class="btn btn-secondary">Cancelar</a>
+      </div>
+      <p class="form-note">La información se maneja conforme a la Ley de Protección de Datos Personales.</p>
+    </form>
+
+    <div id="registroAlert" class="alert hidden"></div>
+  </main>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/models/Usuario.js"></script>
+  <script src="js/services/AuthService.js"></script>
+  <script src="js/services/CatalogosService.js"></script>
+  <script src="js/controllers/AuthController.js"></script>
+  <script>
+    CatalogosService.cargarDepartamentos('departamento');
+    const form = document.getElementById('registroForm');
+    const alertBox = document.getElementById('registroAlert');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        nombre: document.getElementById('nombre').value.trim(),
+        tipoDoc: document.getElementById('tipoDoc').value,
+        numDoc: document.getElementById('numDoc').value.trim(),
+        celular: document.getElementById('celular').value.trim(),
+        correo: document.getElementById('correo').value.trim(),
+        departamento: document.getElementById('departamento').value,
+        ciudad: document.getElementById('ciudad').value.trim(),
+        direccion: document.getElementById('direccion').value.trim(),
+        password: document.getElementById('password').value.trim()
+      };
+      const result = AuthController.registrarDenunciante(data);
+      alertBox.textContent = result.message;
+      alertBox.className = 'alert ' + (result.success ? 'alert-success' : 'alert-error');
+      alertBox.classList.remove('hidden');
+      if (result.success) {
+        setTimeout(() => window.location.href = 'login.html', 1500);
+      }
+    });
+  </script>
+</body>
+</html>

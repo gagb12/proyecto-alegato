@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis denuncias | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/tables.css" />
+  <link rel="stylesheet" href="../css/modules/denuncias.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="../dashboard.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Mis denuncias</h1>
+  </header>
+  <main class="module-main">
+    <div class="card">
+      <table class="table" id="tablaDenuncias">
+        <thead>
+          <tr><th>Radicado</th><th>Tipo de caso</th><th>Fecha</th><th>Estado</th><th>Prioridad</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/core/utils.js"></script>
+  <script src="../js/models/Denuncia.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/DenunciaController.js"></script>
+  <script>
+    const tbody = document.querySelector('#tablaDenuncias tbody');
+    const list = DenunciaController.listarMisDenuncias();
+    if (list.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="5">Aún no tienes denuncias registradas.</td>';
+      tbody.appendChild(tr);
+    } else {
+      list.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${d.radicado}</td><td>${d.tipoCaso}</td><td>${d.fechaRegistro}</td><td>${d.estado}</td><td>${d.prioridad}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>

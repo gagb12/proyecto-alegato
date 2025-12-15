@@ -1,0 +1,1 @@
+<?php // endpoint simulado para demo ?>

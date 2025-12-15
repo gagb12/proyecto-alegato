@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casos activos | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/tables.css" />
+  <link rel="stylesheet" href="../css/modules/gestor.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="panel-gestor.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Casos activos en gestión</h1>
+  </header>
+  <main class="module-main">
+    <div class="card">
+      <table class="table" id="tablaCasos">
+        <thead>
+          <tr>
+            <th>Radicado</th>
+            <th>Tipo</th>
+            <th>Departamento</th>
+            <th>Prioridad</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/GestorController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'gestor') {
+      window.location.href = '../login.html';
+    }
+    const tbody = document.querySelector('#tablaCasos tbody');
+    const list = GestorController.listarCasosActivos();
+    if (list.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="6">No hay casos activos en gestión.</td>';
+      tbody.appendChild(tr);
+    } else {
+      list.forEach(d => {
+        const tr = document.createElement('tr');
+        const badgeClass = d.prioridad === 'Alta' ? 'badge-danger' : d.prioridad === 'Media' ? 'badge-warning' : 'badge-info';
+        tr.innerHTML = `
+          <td>${d.radicado}</td>
+          <td>${d.tipoCaso}</td>
+          <td>${d.departamento}</td>
+          <td><span class="badge ${badgeClass}">${d.prioridad}</span></td>
+          <td>${d.estado}</td>
+          <td><a href="seguimiento-caso.html?id=${d.id}" class="btn btn-sm btn-primary">Ver</a></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>

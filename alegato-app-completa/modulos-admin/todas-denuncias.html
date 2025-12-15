@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todas las denuncias | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/tables.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/modules/admin.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="panel-admin.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Todas las denuncias</h1>
+  </header>
+  <main class="module-main">
+    <div class="card">
+      <div class="filtros">
+        <label>Filtrar por estado:
+          <select id="filtroEstado">
+            <option value="">Todos</option>
+            <option value="Denuncia recibida">Denuncia recibida</option>
+            <option value="Validado - Completo">Validado - Completo</option>
+            <option value="En gestión jurídica">En gestión jurídica</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
+        </label>
+        <label>Filtrar por departamento:
+          <select id="filtroDepartamento">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <button id="btnFiltrar" class="btn btn-primary">Filtrar</button>
+      </div>
+      <table class="table" id="tablaDenuncias">
+        <thead>
+          <tr>
+            <th>Radicado</th>
+            <th>Tipo</th>
+            <th>Departamento</th>
+            <th>Ciudad</th>
+            <th>Estado</th>
+            <th>Prioridad</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/services/CatalogosService.js"></script>
+  <script src="../js/controllers/AdminController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'admin') {
+      window.location.href = '../login.html';
+    }
+
+    CatalogosService.cargarDepartamentos('filtroDepartamento');
+
+    function cargarTabla(filtros = {}) {
+      const tbody = document.querySelector('#tablaDenuncias tbody');
+      tbody.innerHTML = '';
+      let list = DenunciaService.getAll();
+
+      if (filtros.estado) {
+        list = list.filter(d => d.estado === filtros.estado);
+      }
+      if (filtros.departamento) {
+        list = list.filter(d => d.departamento === filtros.departamento);
+      }
+
+      if (list.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="7">No hay denuncias con los filtros seleccionados.</td>';
+        tbody.appendChild(tr);
+      } else {
+        list.forEach(d => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${d.radicado}</td>
+            <td>${d.tipoCaso}</td>
+            <td>${d.departamento}</td>
+            <td>${d.ciudad}</td>
+            <td>${d.estado}</td>
+            <td>${d.prioridad}</td>
+            <td>${d.fechaRegistro}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+
+    cargarTabla();
+
+    document.getElementById('btnFiltrar').addEventListener('click', () => {
+      const filtros = {
+        estado: document.getElementById('filtroEstado').value,
+        departamento: document.getElementById('filtroDepartamento').value
+      };
+      cargarTabla(filtros);
+    });
+  </script>
+</body>
+</html>

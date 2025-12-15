@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nueva denuncia | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/alerts.css" />
+  <link rel="stylesheet" href="../css/modules/denuncias.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="../dashboard.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Registrar nueva denuncia</h1>
+  </header>
+
+  <main class="module-main">
+    <form id="denunciaForm" class="form card">
+      <h2>Datos del caso</h2>
+      <label class="form-field"><span>Tipo de caso *</span><select id="tipoCaso" required></select></label>
+      <label class="form-field"><span>Relato de los hechos *</span><textarea id="relato" rows="6" required></textarea></label>
+      <label class="form-field"><span>Fecha aproximada de ocurrencia *</span><input type="date" id="fechaHechos" required /></label>
+      <h3>Ubicación de los hechos</h3>
+      <label class="form-field"><span>Departamento *</span><select id="departamento" required></select></label>
+      <label class="form-field"><span>Ciudad / Municipio *</span><input id="ciudad" required /></label>
+      <label class="form-field"><span>Dirección exacta (si se conoce)</span><input id="direccion" /></label>
+      <label class="form-field"><span>Posibles responsables (si se conocen)</span><input id="responsables" /></label>
+      <label class="form-field"><span>¿Existen pruebas? *</span>
+        <select id="pruebas" required>
+          <option value="">Seleccionar...</option>
+          <option value="si">Sí</option>
+          <option value="no">No</option>
+        </select>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Registrar denuncia</button>
+        <a href="../dashboard.html" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+    <div id="denunciaAlert" class="alert hidden"></div>
+  </main>
+
+  <script src="../js/core/utils.js"></script>
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/models/Denuncia.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/services/CatalogosService.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/controllers/DenunciaController.js"></script>
+  <script>
+    CatalogosService.cargarDepartamentos('departamento');
+    CatalogosService.cargarTiposCaso('tipoCaso');
+    const form = document.getElementById('denunciaForm');
+    const alertBox = document.getElementById('denunciaAlert');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        tipoCaso: document.getElementById('tipoCaso').value,
+        relato: document.getElementById('relato').value.trim(),
+        fechaHechos: document.getElementById('fechaHechos').value,
+        departamento: document.getElementById('departamento').value,
+        ciudad: document.getElementById('ciudad').value.trim(),
+        direccion: document.getElementById('direccion').value.trim(),
+        responsables: document.getElementById('responsables').value.trim(),
+        pruebas: document.getElementById('pruebas').value
+      };
+      const result = DenunciaController.crearDenuncia(data);
+      alertBox.textContent = result.message;
+      alertBox.className = 'alert ' + (result.success ? 'alert-success' : 'alert-error');
+      alertBox.classList.remove('hidden');
+      if (result.success) {
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultar estado | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/alerts.css" />
+  <link rel="stylesheet" href="../css/modules/denuncias.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="../index.html" class="btn btn-link">&larr; Inicio</a>
+    <h1>Consulta de estado por número de radicado</h1>
+  </header>
+  <main class="module-main">
+    <form id="consultaForm" class="form card">
+      <label class="form-field"><span>Número de radicado</span><input id="radicado" required /></label>
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Consultar</button></div>
+    </form>
+    <div id="resultado" class="card hidden"></div>
+    <div id="alert" class="alert hidden"></div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/core/utils.js"></script>
+  <script src="../js/models/Denuncia.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/DenunciaController.js"></script>
+  <script>
+    const form = document.getElementById('consultaForm');
+    const resultado = document.getElementById('resultado');
+    const alertBox = document.getElementById('alert');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const radicado = document.getElementById('radicado').value.trim();
+      const d = DenunciaController.buscarPorRadicado(radicado);
+      if (!d) {
+        alertBox.textContent = 'No se encontró una denuncia con este radicado.';
+        alertBox.className = 'alert alert-error';
+        alertBox.classList.remove('hidden');
+        resultado.classList.add('hidden');
+        return;
+      }
+      alertBox.classList.add('hidden');
+      resultado.classList.remove('hidden');
+      resultado.innerHTML = `<h2>Estado del caso</h2>
+        <p><strong>Radicado:</strong> ${d.radicado}</p>
+        <p><strong>Estado actual:</strong> ${d.estado}</p>
+        <p><strong>Tipo de caso:</strong> ${d.tipoCaso}</p>
+        <p><strong>Fecha de registro:</strong> ${d.fechaRegistro}</p>`;
+    });
+  </script>
+</body>
+</html>

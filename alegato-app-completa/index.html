@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALEGATO | Juristas por los Animales</title>
+  <link rel="icon" type="image/png" href="assets/images/logo-icon.png" />
+  <link rel="stylesheet" href="css/core/variables.css" />
+  <link rel="stylesheet" href="css/core/base.css" />
+  <link rel="stylesheet" href="css/core/layout.css" />
+  <link rel="stylesheet" href="css/core/typography.css" />
+  <link rel="stylesheet" href="css/components/buttons.css" />
+  <link rel="stylesheet" href="css/components/cards.css" />
+  <link rel="stylesheet" href="css/components/alerts.css" />
+  <link rel="stylesheet" href="css/responsive/mobile.css" />
+</head>
+<body class="app app-home">
+  <header class="app-header">
+    <div class="logo-brand">
+      <img src="assets/images/logo.png" alt="ALEGATO - Juristas por los Animales" class="logo-img" />
+      <div class="logo-text">
+        <h1>Alegato</h1>
+        <p>Juristas por los Animales · Colombia</p>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <a href="login.html" class="btn btn-outline">Ingresar</a>
+      <a href="registro-denunciante.html" class="btn btn-primary">Registrar denuncia</a>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <section class="hero">
+      <div class="hero-text">
+        <h2>Plataforma de denuncias por maltrato y protección animal en Colombia</h2>
+        <p>
+          Registra denuncias de maltrato, abandono, negligencia, fauna silvestre y conflictos
+          comunitarios. El equipo jurídico de ALEGATO realizará la validación, clasificación
+          y seguimiento del caso.
+        </p>
+        <div class="hero-actions">
+          <a href="registro-denunciante.html" class="btn btn-primary">Registrar una denuncia</a>
+          <a href="modulos-denunciante/consultar-estado.html" class="btn btn-secondary">Consultar estado por radicado</a>
+        </div>
+        <p class="hero-note">No se requiere conocimiento jurídico. El formulario es guiado y claro.</p>
+      </div>
+      <div class="hero-card card">
+        <h3>Flujo básico de la app</h3>
+        <ul class="feature-list">
+          <li>Registro de denunciante y presentación de la denuncia.</li>
+          <li>Validación inicial, clasificación y priorización por el equipo ALEGATO.</li>
+          <li>Registro de actuaciones y actualización del estado del caso.</li>
+          <li>Consulta pública del estado general mediante número de radicado.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>&copy; <span id="year"></span> ALEGATO – Juristas por los Animales · Colombia.</p>
+  </footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

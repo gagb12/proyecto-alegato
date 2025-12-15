@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingresar | ALEGATO</title>
+  <link rel="stylesheet" href="css/core/variables.css" />
+  <link rel="stylesheet" href="css/core/base.css" />
+  <link rel="stylesheet" href="css/core/layout.css" />
+  <link rel="stylesheet" href="css/components/forms.css" />
+  <link rel="stylesheet" href="css/components/buttons.css" />
+  <link rel="stylesheet" href="css/components/alerts.css" />
+  <link rel="stylesheet" href="css/modules/auth.css" />
+</head>
+<body class="app app-auth">
+  <main class="auth-container card">
+    <div class="auth-header">
+      <img src="assets/images/logo.png" alt="ALEGATO" class="logo-img-small" />
+      <h1>Ingreso a la plataforma</h1>
+      <p>Usa tu correo, contraseña y rol registrado.</p>
+    </div>
+
+    <form id="loginForm" class="form">
+      <label class="form-field"><span>Correo electrónico</span><input type="email" id="email" required /></label>
+      <label class="form-field"><span>Contraseña</span><input type="password" id="password" required /></label>
+      <label class="form-field"><span>Rol</span>
+        <select id="role" required>
+          <option value="">Seleccionar...</option>
+          <option value="denunciante">Denunciante</option>
+          <option value="gestor">Gestor ALEGATO</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Ingresar</button>
+        <a href="index.html" class="btn btn-secondary">Volver al inicio</a>
+      </div>
+      <p class="form-note">Si eres denunciante nuevo, primero debes
+        <a href="registro-denunciante.html">crear tu cuenta</a>.</p>
+    </form>
+
+    <div id="loginAlert" class="alert alert-error hidden"></div>
+  </main>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/models/Usuario.js"></script>
+  <script src="js/services/AuthService.js"></script>
+  <script src="js/controllers/AuthController.js"></script>
+  <script>
+    const form = document.getElementById('loginForm');
+    const alertBox = document.getElementById('loginAlert');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = document.getElementById('role').value;
+      const result = AuthController.login(email, password, role);
+      if (!result.success) {
+        alertBox.textContent = result.message;
+        alertBox.classList.remove('hidden');
+        return;
+      }
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

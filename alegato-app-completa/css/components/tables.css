@@ -1,0 +1,8 @@
+.table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.table th, .table td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--color-border); text-align: left; }
+.table th { background: #f1f3f6; font-weight: 600; }
+.table tbody tr:hover { background: #f9fafb; }
+.badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 500; }
+.badge-warning { background: #fff3e0; color: #e65100; }
+.badge-danger { background: #ffebee; color: #c62828; }
+.badge-info { background: #e3f2fd; color: #1565c0; }

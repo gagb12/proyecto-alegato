@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clasificar casos | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/tables.css" />
+  <link rel="stylesheet" href="../css/modules/gestor.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="panel-gestor.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Clasificar y priorizar casos</h1>
+  </header>
+  <main class="module-main">
+    <div class="card">
+      <p>Casos validados pendientes de clasificación y asignación de prioridad.</p>
+      <table class="table" id="tablaCasos">
+        <thead>
+          <tr>
+            <th>Radicado</th>
+            <th>Tipo</th>
+            <th>Departamento</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/GestorController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'gestor') {
+      window.location.href = '../login.html';
+    }
+    const tbody = document.querySelector('#tablaCasos tbody');
+    const list = DenunciaService.getAll().filter(d => d.estado === 'Validado - Completo');
+    if (list.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="5">No hay casos pendientes de clasificación.</td>';
+      tbody.appendChild(tr);
+    } else {
+      list.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${d.radicado}</td>
+          <td>${d.tipoCaso}</td>
+          <td>${d.departamento}</td>
+          <td>${d.estado}</td>
+          <td><a href="clasificar-caso.html?id=${d.id}" class="btn btn-sm btn-primary">Clasificar</a></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>

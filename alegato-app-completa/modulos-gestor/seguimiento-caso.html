@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seguimiento de caso | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/alerts.css" />
+  <link rel="stylesheet" href="../css/modules/gestor.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="casos-activos.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Seguimiento y actuaciones</h1>
+  </header>
+  <main class="module-main">
+    <div class="card" id="casoDetalle"></div>
+    <div class="card" id="actuaciones">
+      <h2>Historial de actuaciones</h2>
+      <div id="listaActuaciones"></div>
+    </div>
+    <form id="actuacionForm" class="form card">
+      <h2>Registrar nueva actuación</h2>
+      <label class="form-field">
+        <span>Tipo de actuación *</span>
+        <select id="tipoActuacion" required>
+          <option value="">Seleccionar...</option>
+          <option value="Orientación jurídica">Orientación jurídica</option>
+          <option value="Denuncia formal">Denuncia formal</option>
+          <option value="Acompañamiento">Acompañamiento</option>
+          <option value="Seguimiento">Seguimiento</option>
+          <option value="Archivo">Archivo</option>
+        </select>
+      </label>
+      <label class="form-field">
+        <span>Descripción *</span>
+        <textarea id="descripcion" rows="4" required></textarea>
+      </label>
+      <label class="form-field">
+        <span>Nuevo estado del caso</span>
+        <select id="nuevoEstado">
+          <option value="">Mantener estado actual</option>
+          <option value="En gestión jurídica">En gestión jurídica</option>
+          <option value="Remitido a autoridad">Remitido a autoridad</option>
+          <option value="En seguimiento">En seguimiento</option>
+          <option value="Cerrado">Cerrado</option>
+        </select>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Guardar actuación</button>
+      </div>
+    </form>
+    <div id="alert" class="alert hidden"></div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/core/utils.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/GestorController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'gestor') {
+      window.location.href = '../login.html';
+    }
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id'));
+    const caso = DenunciaService.getAll().find(d => d.id === id);
+    if (!caso) {
+      document.getElementById('casoDetalle').innerHTML = '<p>Caso no encontrado.</p>';
+    } else {
+      document.getElementById('casoDetalle').innerHTML = `
+        <h2>Caso ${caso.radicado}</h2>
+        <p><strong>Tipo:</strong> ${caso.tipoCaso}</p>
+        <p><strong>Estado:</strong> ${caso.estado}</p>
+        <p><strong>Prioridad:</strong> ${caso.prioridad}</p>
+        <p><strong>Ubicación:</strong> ${caso.departamento} - ${caso.ciudad}</p>
+      `;
+      const actuaciones = caso.actuaciones || [];
+      const listaDiv = document.getElementById('listaActuaciones');
+      if (actuaciones.length === 0) {
+        listaDiv.innerHTML = '<p>No hay actuaciones registradas.</p>';
+      } else {
+        listaDiv.innerHTML = actuaciones.map(a => `
+          <div class="actuacion-item">
+            <p><strong>${a.fecha}</strong> - ${a.tipo}</p>
+            <p>${a.descripcion}</p>
+          </div>
+        `).join('');
+      }
+    }
+    document.getElementById('actuacionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tipo = document.getElementById('tipoActuacion').value;
+      const desc = document.getElementById('descripcion').value.trim();
+      const nuevoEstado = document.getElementById('nuevoEstado').value;
+      const result = GestorController.registrarActuacion(id, tipo, desc, nuevoEstado);
+      const alertBox = document.getElementById('alert');
+      alertBox.textContent = result.message;
+      alertBox.className = 'alert ' + (result.success ? 'alert-success' : 'alert-error');
+      alertBox.classList.remove('hidden');
+      if (result.success) {
+        setTimeout(() => location.reload(), 1500);
+      }
+    });
+  </script>
+</body>
+</html>

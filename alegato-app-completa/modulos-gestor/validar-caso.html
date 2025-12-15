@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validar caso | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/alerts.css" />
+  <link rel="stylesheet" href="../css/modules/gestor.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="denuncias-pendientes.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Validación de caso</h1>
+  </header>
+  <main class="module-main">
+    <div class="card" id="casoDetalle"></div>
+    <form id="validacionForm" class="form card">
+      <h2>Validación inicial</h2>
+      <label class="form-field">
+        <span>Estado de validación *</span>
+        <select id="estadoValidacion" required>
+          <option value="">Seleccionar...</option>
+          <option value="Validado - Completo">Validado - Completo</option>
+          <option value="Incompleto - Requiere información">Incompleto - Requiere información</option>
+          <option value="No competente">No competente</option>
+        </select>
+      </label>
+      <label class="form-field">
+        <span>Observaciones internas</span>
+        <textarea id="observaciones" rows="4"></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Guardar validación</button>
+        <a href="denuncias-pendientes.html" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+    <div id="alert" class="alert hidden"></div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/GestorController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'gestor') {
+      window.location.href = '../login.html';
+    }
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id'));
+    const caso = DenunciaService.getAll().find(d => d.id === id);
+    if (!caso) {
+      document.getElementById('casoDetalle').innerHTML = '<p>Caso no encontrado.</p>';
+    } else {
+      document.getElementById('casoDetalle').innerHTML = `
+        <h2>Detalles del caso</h2>
+        <p><strong>Radicado:</strong> ${caso.radicado}</p>
+        <p><strong>Tipo de caso:</strong> ${caso.tipoCaso}</p>
+        <p><strong>Relato:</strong> ${caso.relato}</p>
+        <p><strong>Fecha de hechos:</strong> ${caso.fechaHechos}</p>
+        <p><strong>Ubicación:</strong> ${caso.departamento} - ${caso.ciudad}</p>
+        <p><strong>Dirección:</strong> ${caso.direccion || 'No especificada'}</p>
+        <p><strong>Responsables:</strong> ${caso.responsables || 'No especificados'}</p>
+        <p><strong>Pruebas:</strong> ${caso.pruebas}</p>
+        <p><strong>Estado actual:</strong> ${caso.estado}</p>
+      `;
+    }
+    document.getElementById('validacionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const estado = document.getElementById('estadoValidacion').value;
+      const obs = document.getElementById('observaciones').value.trim();
+      const result = GestorController.validarCaso(id, estado, obs);
+      const alertBox = document.getElementById('alert');
+      alertBox.textContent = result.message;
+      alertBox.className = 'alert ' + (result.success ? 'alert-success' : 'alert-error');
+      alertBox.classList.remove('hidden');
+      if (result.success) {
+        setTimeout(() => window.location.href = 'denuncias-pendientes.html', 1500);
+      }
+    });
+  </script>
+</body>
+</html>

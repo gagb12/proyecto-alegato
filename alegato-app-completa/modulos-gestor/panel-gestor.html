@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Gestor | ALEGATO</title>
+  <link rel="stylesheet" href="../css/core/variables.css" />
+  <link rel="stylesheet" href="../css/core/base.css" />
+  <link rel="stylesheet" href="../css/core/layout.css" />
+  <link rel="stylesheet" href="../css/components/buttons.css" />
+  <link rel="stylesheet" href="../css/components/cards.css" />
+  <link rel="stylesheet" href="../css/modules/dashboard.css" />
+  <link rel="stylesheet" href="../css/modules/gestor.css" />
+</head>
+<body class="app app-module">
+  <header class="module-header">
+    <a href="../dashboard.html" class="btn btn-link">&larr; Volver</a>
+    <h1>Panel de Gestión Jurídica</h1>
+  </header>
+  <main class="module-main">
+    <div class="stats-grid">
+      <div class="stat-card card">
+        <h3>Total denuncias</h3>
+        <p class="stat-number" id="totalDenuncias">0</p>
+      </div>
+      <div class="stat-card card">
+        <h3>Pendientes validación</h3>
+        <p class="stat-number" id="pendientes">0</p>
+      </div>
+      <div class="stat-card card">
+        <h3>En gestión</h3>
+        <p class="stat-number" id="enGestion">0</p>
+      </div>
+      <div class="stat-card card">
+        <h3>Cerrados</h3>
+        <p class="stat-number" id="cerrados">0</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Acciones rápidas</h2>
+      <div class="actions-grid">
+        <a href="denuncias-pendientes.html" class="btn btn-primary">Ver denuncias pendientes</a>
+        <a href="casos-activos.html" class="btn btn-secondary">Ver casos activos</a>
+        <a href="validar-casos.html" class="btn btn-secondary">Validar casos</a>
+        <a href="clasificar-casos.html" class="btn btn-secondary">Clasificar casos</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/core/storage.js"></script>
+  <script src="../js/services/AuthService.js"></script>
+  <script src="../js/services/DenunciaService.js"></script>
+  <script src="../js/controllers/GestorController.js"></script>
+  <script>
+    const user = AuthService.getCurrentUser();
+    if (!user || user.rol !== 'gestor') {
+      window.location.href = '../login.html';
+    }
+    const stats = GestorController.obtenerEstadisticas();
+    document.getElementById('totalDenuncias').textContent = stats.total;
+    document.getElementById('pendientes').textContent = stats.pendientes;
+    document.getElementById('enGestion').textContent = stats.enGestion;
+    document.getElementById('cerrados').textContent = stats.cerrados;
+  </script>
+</body>
+</html>
